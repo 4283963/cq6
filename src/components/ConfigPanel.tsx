@@ -67,6 +67,16 @@ export default function ConfigPanel({ phoneme, blendshapes, onUpdatePhoneme, onS
     setNewName('')
   }
 
+  const adjustAll = (factor: number) => {
+    if (items.length === 0) return
+    setItems(
+      items.map((it) => ({
+        ...it,
+        value: Math.max(0, Math.min(1, Math.round((it.value * factor) * 100) / 100))
+      }))
+    )
+  }
+
   const handleSave = () => {
     const invalid = items.filter((it) => !it.name.trim())
     if (invalid.length > 0) {
@@ -109,8 +119,26 @@ export default function ConfigPanel({ phoneme, blendshapes, onUpdatePhoneme, onS
         onBlur={handleDescriptionBlur}
       />
 
-      <div className="blendshape-section-title">
-        面部肌肉系数配置（Blendshapes） · 共 {items.length} 项
+      <div className="blendshape-section-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span>面部肌肉系数配置（Blendshapes） · 共 {items.length} 项</span>
+        <span style={{ display: 'flex', gap: 6 }}>
+          <button
+            className="btn btn-sm"
+            onClick={() => adjustAll(0.9)}
+            disabled={items.length === 0}
+            title="所有系数统一调低 10%"
+          >
+            −10%
+          </button>
+          <button
+            className="btn btn-sm"
+            onClick={() => adjustAll(1.1)}
+            disabled={items.length === 0}
+            title="所有系数统一调高 10%"
+          >
+            +10%
+          </button>
+        </span>
       </div>
 
       {items.length === 0 && (
