@@ -1,6 +1,34 @@
-import { ipcMain } from 'electron'
-import { withDatabase, phonemeDao, blendshapeDao } from '../db'
+import { ipcMain, IpcMainInvokeEvent } from 'electron'
+import { withDatabase, phonemeDao, blendshapeDao, getDatabase, saveDatabase } from '../db'
 import type { Phoneme, Blendshape, BlendshapeInput, PhonemeImportRow } from '../../../shared/types'
+
+const BATCH_SIZE = 50
+
+function yieldEventLoop(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve))
+}
+
+async function processImportInBatches(
+  rows: PhonemeImportRow[],
+  onProgress: (processed: number, total: number) => void
+): Promise<Phoneme[]> {
+  const db = await getDatabase()
+  const total = rows.length
+  const results: Phoneme[] = []
+
+  for (let i = 0; i < total; i += BATCH_SIZE) {
+    const end = Math.min(i + BATCH_SIZE, total)
+    const batch = rows.slice(i, end)
+    const batchResult = phonemeDao.importBatch(db, batch)
+    results.push(...batchResult)
+    saveDatabase()
+
+    onProgress(end, total)
+    await yieldEventLoop()
+  }
+
+  return results
+}
 
 export function registerIpcHandlers(): void {
   ipcMain.handle('phonemes:getAll', async (): Promise<Phoneme[]> => {
@@ -35,27 +63,14 @@ export function registerIpcHandlers(): void {
   ipcMain.handle(
     'phonemes:importMapping',
     async (
-      _event,
+      event: IpcMainInvokeEvent,
       rows: PhonemeImportRow[]
     ): Promise<Phoneme[]> => {
-      return withDatabase((db) => {
-        const created: Phoneme[] = []
-        for (const row of rows) {
-          let phoneme = phonemeDao.getBySymbol(db, row.symbol)
-          if (phoneme) {
-            phoneme = phonemeDao.update(db, phoneme.id, {
-              description: row.description
-            })
-          } else {
-            phoneme = phonemeDao.create(db, {
-              symbol: row.symbol,
-              description: row.description
-            })
-          }
-          blendshapeDao.save(db, phoneme.id, row.blendshapes)
-          created.push(phoneme)
+      const webContents = event.sender
+      return processImportInBatches(rows, (processed, total) => {
+        if (!webContents.isDestroyed()) {
+          webContents.send('phonemes:importMapping:progress', { processed, total })
         }
-        return created
       })
     }
   )

@@ -11,6 +11,7 @@ declare global {
         update: (id: number, data: { symbol?: string; description?: string }) => Promise<Phoneme>
         remove: (id: number) => Promise<void>
         importMapping: (rows: PhonemeImportRow[]) => Promise<Phoneme[]>
+        onImportProgress: (cb: (progress: { processed: number; total: number }) => void) => () => void
       }
       blendshapes: {
         getByPhonemeId: (phonemeId: number) => Promise<Blendshape[]>

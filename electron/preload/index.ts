@@ -1,6 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Phoneme, Blendshape, BlendshapeInput, PhonemeImportRow } from '../../shared/types'
 
+export interface ImportProgress {
+  processed: number
+  total: number
+}
+
 contextBridge.exposeInMainWorld('api', {
   phonemes: {
     getAll: (): Promise<Phoneme[]> => ipcRenderer.invoke('phonemes:getAll'),
@@ -10,7 +15,12 @@ contextBridge.exposeInMainWorld('api', {
       ipcRenderer.invoke('phonemes:update', id, data),
     remove: (id: number): Promise<void> => ipcRenderer.invoke('phonemes:remove', id),
     importMapping: (rows: PhonemeImportRow[]): Promise<Phoneme[]> =>
-      ipcRenderer.invoke('phonemes:importMapping', rows)
+      ipcRenderer.invoke('phonemes:importMapping', rows),
+    onImportProgress: (cb: (progress: ImportProgress) => void): (() => void) => {
+      const listener = (_event: unknown, progress: ImportProgress) => cb(progress)
+      ipcRenderer.on('phonemes:importMapping:progress', listener)
+      return () => ipcRenderer.removeListener('phonemes:importMapping:progress', listener)
+    }
   },
   blendshapes: {
     getByPhonemeId: (phonemeId: number): Promise<Blendshape[]> =>

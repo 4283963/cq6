@@ -93,6 +93,31 @@ export const phonemeDao = {
     }
     stmt.free()
     return result
+  },
+
+  importBatch(
+    db: Database,
+    rows: Array<{ symbol: string; description?: string; blendshapes: Array<{ name: string; value: number }> }>
+  ): Phoneme[] {
+    const created: Phoneme[] = []
+    db.run('BEGIN TRANSACTION')
+    try {
+      for (const row of rows) {
+        let phoneme = phonemeDao.getBySymbol(db, row.symbol)
+        if (phoneme) {
+          phoneme = phonemeDao.update(db, phoneme.id, { description: row.description })
+        } else {
+          phoneme = phonemeDao.create(db, { symbol: row.symbol, description: row.description })
+        }
+        blendshapeDao.saveNoTransaction(db, phoneme.id, row.blendshapes)
+        created.push(phoneme)
+      }
+      db.run('COMMIT')
+    } catch (err) {
+      db.run('ROLLBACK')
+      throw err
+    }
+    return created
   }
 }
 
@@ -121,13 +146,28 @@ export const blendshapeDao = {
     return results
   },
 
-  save(db: Database, phonemeId: number, items: Array<{ id?: number; name: string; value: number }>): void {
+  saveNoTransaction(
+    db: Database,
+    phonemeId: number,
+    items: Array<{ id?: number; name: string; value: number }>
+  ): void {
     db.run('DELETE FROM blendshapes WHERE phoneme_id = ?', [phonemeId])
     for (const item of items) {
       db.run(
         'INSERT INTO blendshapes (phoneme_id, name, value) VALUES (?, ?, ?)',
         [phonemeId, item.name, item.value]
       )
+    }
+  },
+
+  save(db: Database, phonemeId: number, items: Array<{ id?: number; name: string; value: number }>): void {
+    db.run('BEGIN TRANSACTION')
+    try {
+      blendshapeDao.saveNoTransaction(db, phonemeId, items)
+      db.run('COMMIT')
+    } catch (err) {
+      db.run('ROLLBACK')
+      throw err
     }
   }
 }

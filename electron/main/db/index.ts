@@ -3,7 +3,7 @@ import { initSchema } from './schema'
 
 export { phonemeDao, blendshapeDao } from './dao'
 export type { Phoneme, Blendshape } from './dao'
-export { saveDatabase, closeDatabase } from './connection'
+export { getDatabase, saveDatabase, closeDatabase } from './connection'
 
 export async function initDatabase(): Promise<void> {
   const db = await getDatabase()
