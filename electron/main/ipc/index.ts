@@ -72,7 +72,7 @@ export function registerIpcHandlers(): void {
     async (
       _event,
       phonemeId: number,
-      items: Array<{ id?: number; name: string; value: number }>
+      items: BlendshapeInput[]
     ): Promise<void> => {
       return withDatabase((db) => blendshapeDao.save(db, phonemeId, items))
     }

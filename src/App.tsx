@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import type { Phoneme, Blendshape, BlendshapeInput } from './types/global'
+import type { Phoneme, Blendshape, BlendshapeInput } from '../shared/types'
 import PhonemeList from './components/PhonemeList'
 import ConfigPanel from './components/ConfigPanel'
 import ImportModal from './components/ImportModal'

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { Phoneme, Blendshape, BlendshapeInput } from '../types/global'
+import type { Phoneme, Blendshape, BlendshapeInput } from '../../shared/types'
 
 interface Props {
   phoneme: Phoneme

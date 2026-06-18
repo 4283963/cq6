@@ -36,7 +36,7 @@ function createWindow() {
     win.loadURL(VITE_DEV_SERVER_URL)
     win.webContents.openDevTools({ mode: 'detach' })
   } else {
-    win.loadFile(path.join(RENDERER_DIST, 'index.html')
+    win.loadFile(path.join(RENDERER_DIST, 'index.html'))
   }
 }
 

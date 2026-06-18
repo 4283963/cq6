@@ -1,4 +1,4 @@
-import type { Phoneme } from '../types/global'
+import type { Phoneme } from '../../shared/types'
 
 interface Props {
   phonemes: Phoneme[]

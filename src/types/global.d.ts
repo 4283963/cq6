@@ -1,25 +1,6 @@
-export interface Phoneme {
-  id: number
-  symbol: string
-  description: string | null
-  created_at: string
-  updated_at: string
-}
+import type { Phoneme, Blendshape, BlendshapeInput, PhonemeImportRow } from '../../shared/types'
 
-export interface Blendshape {
-  id: number
-  phoneme_id: number
-  name: string
-  value: number
-  created_at: string
-  updated_at: string
-}
-
-export interface BlendshapeInput {
-  id?: number
-  name: string
-  value: number
-}
+export type { Phoneme, Blendshape, BlendshapeInput, PhonemeImportRow }
 
 declare global {
   interface Window {
@@ -29,13 +10,7 @@ declare global {
         create: (data: { symbol: string; description?: string }) => Promise<Phoneme>
         update: (id: number, data: { symbol?: string; description?: string }) => Promise<Phoneme>
         remove: (id: number) => Promise<void>
-        importMapping: (
-          rows: Array<{
-            symbol: string
-            description?: string
-            blendshapes: Array<{ name: string; value: number }>
-          }>
-        ) => Promise<Phoneme[]>
+        importMapping: (rows: PhonemeImportRow[]) => Promise<Phoneme[]>
       }
       blendshapes: {
         getByPhonemeId: (phonemeId: number) => Promise<Blendshape[]>
